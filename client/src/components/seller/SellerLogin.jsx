@@ -11,24 +11,31 @@ const SellerLogin = () => {
   const [password, setPassword] = useState("");
 
   const onSubmitHandler = async (e) => {
-    e.preventDefault();
-    try {
-      const url = `/api/seller/${authState}`;
-      const payload = authState === "register" ? { name, email, password } : { email, password };
+  e.preventDefault();
+  try {
+    const url = `/api/seller/${authState}`;
+    const payload = authState === "register" ? { name, email, password } : { email, password };
 
-      const { data } = await axios.post(url, payload);
+    const { data } = await axios.post(url, payload);
 
-      if (data.success) {
+    if (data.success) {
+      if (authState === "register") {
+        toast.success("Registration successful! Please log in.");
+        setAuthState("login"); // Switch to login mode
+        // Do NOT navigate or set isSeller yet — wait for actual login
+      } else {
         setIsSeller(true);
         navigate("/seller");
-        toast.success(authState === "register" ? "Registration successful" : "Login successful");
-      } else {
-        toast.error(data.message);
+        toast.success("Login successful");
       }
-    } catch (error) {
-      toast.error(error.response?.data?.message || "An error occurred");
+    } else {
+      toast.error(data.message);
     }
-  };
+  } catch (error) {
+    toast.error(error.response?.data?.message || "An error occurred");
+  }
+};
+
 
   useEffect(() => {
     if (isSeller) {

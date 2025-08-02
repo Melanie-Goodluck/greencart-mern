@@ -1,21 +1,17 @@
-import jwt from 'jsonwebtoken'
+import jwt from 'jsonwebtoken';
+import Seller from '../models/Seller.js';
 
 const authSeller = async (req, res, next) => {
-    const { sellerToken } = req.cookies;
-    if (!sellerToken) {
-        return res.json({ success: false, message: "Unauthorized" });
-    }
-    try {
-        const tokenDecode = jwt.verify(sellerToken, process.env.JWT_SECRET);
-        if (tokenDecode.email === process.env.SELLER_EMAIL) {
-            next();
-        } else {
-            return res.json({ success: false, message: "Unauthorized" });
-        }
-        
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
+  try {
+    const token = req.cookies.sellerToken;
+    if (!token) return res.status(401).json({ success: false, message: "Unauthorized" });
+
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.seller = await Seller.findById(decoded.id).select("-password");
+    next();
+  } catch (error) {
+    res.status(401).json({ success: false, message: "Invalid or expired token" });
+  }
+};
 
 export default authSeller;
