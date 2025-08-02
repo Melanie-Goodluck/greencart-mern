@@ -49,10 +49,10 @@ const SellerLogin = () => {
 
           {authState === "register" && (
             <div className="w-full">
-              <p>Store Name</p>
+              <p>Name</p>
               <input
                 type="text"
-                placeholder="Your store name"
+                placeholder="Seller's name"
                 className="border border-gray-200 rounded w-full p-2 mt-1 outline-primary"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
