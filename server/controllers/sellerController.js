@@ -1,5 +1,52 @@
 import jwt from 'jsonwebtoken';
+import bcrypt from 'bcryptjs';
+import Seller from '../models/Seller.js';
 
+// Seller Registration : /api/seller/register
+export const registerSeller = async (req, res) => {
+  try {
+    const { name, email, password } = req.body;
+
+    // Basic validation
+    if (!name || !email || !password) {
+      return res.status(400).json({ success: false, message: "All fields are required" });
+    }
+
+    // Check if email is already registered
+    const existingSeller = await Seller.findOne({ email });
+    if (existingSeller) {
+      return res.status(400).json({ success: false, message: "Email already in use" });
+    }
+
+    // Hash password
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    // Create seller
+    const newSeller = await Seller.create({
+      name,
+      email,
+      password: hashedPassword
+    });
+
+    // (Optional) Generate token
+    const token = jwt.sign({ id: newSeller._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+
+    res.status(201).json({
+      success: true,
+      message: "Seller registered successfully",
+      seller: {
+        id: newSeller._id,
+        name: newSeller.name,
+        email: newSeller.email
+      },
+      token
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
 // Seller Login : /api/seller/login
 
 export const sellerLogin = async (req, res) => {
