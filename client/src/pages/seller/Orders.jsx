@@ -4,25 +4,29 @@ import { assets, dummyOrders } from '../../assets/assets';
 import toast from 'react-hot-toast';
 
 const Orders = () => {
-    const {currency, axios} = useAppContext();
-    const [orders, setOrders] = useState([])
+  const { currency, axios } = useAppContext();
+  const [orders, setOrders] = useState([]);
 
-    const fetchOrders = async () => {
-        try {
-            const {data} = await axios.get('/api/order/seller')
-            if (data.success) {
-                setOrders(data.orders);
-            } else{
-                toast.error(data.message);
-            }
-        } catch (error) {
-            toast.error(error.message)
-        }
+  const fetchOrders = async () => {
+    try {
+      const { data } = await axios.get('/api/order/seller', {
+        withCredentials: true // ✅ this is important
+      });
+
+      if (data.success) {
+        setOrders(data.orders);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
     }
+  };
 
-    useEffect(() => {
-        fetchOrders();
-    }, [])
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
   return (
     <div className='no-scrollbar flex-1 h-[95vh] overflow-y-scroll'>
     <div className="md:p-10 p-4 space-y-4">
