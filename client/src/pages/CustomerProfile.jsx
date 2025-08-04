@@ -19,7 +19,6 @@ const CustomerProfile = () => {
           setEmail(data.user.email);
         }
       } catch (error) {
-        console.error("Failed to fetch profile:", error);
         toast.error('Failed to load profile');
       }
     };
