@@ -30,7 +30,7 @@ const SellerLogin = () => {
         try {
           const statusRes = await axios.get('/api/seller/status', {
             headers: {
-              Authorization: `Bearer ${data.user.token}`, // Or `data.user.token` if it’s wrapped
+              Authorization: `Bearer ${data.token}`, // Or `data.user.token` if it’s wrapped
             },
           });
 
