@@ -1,10 +1,10 @@
 import express from "express";
 import { toggleWishlist, getWishlist } from "../controllers/wishlistController.js";
-import authUser from "../middleware/authUser.js";
+import authUser from "../middlewares/authUser.js";
 
 const wishlistRouter = express.Router();
 
-router.post("/toggle", authUser, toggleWishlist);
-router.get("/", authUser , getWishlist);
+wishlistRouter.post("/toggle", authUser, toggleWishlist);
+wishlistRouter.get("/", authUser , getWishlist);
 
 export default wishlistRouter;
