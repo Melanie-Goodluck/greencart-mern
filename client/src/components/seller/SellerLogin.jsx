@@ -10,13 +10,17 @@ const SellerLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false); // ✅ loading state
+  const [showPassword, setShowPassword] = useState(false);
 
   const onSubmitHandler = async (e) => {
     e.preventDefault();
     setLoading(true); // ✅ start loader
     try {
       const url = `/api/seller/${authState}`;
-      const payload = authState === "register" ? { name, email, password } : { email, password };
+      const payload =
+        authState === "register"
+          ? { name, email, password }
+          : { email, password };
       const { data } = await axios.post(url, payload);
 
       if (data.success) {
@@ -29,14 +33,17 @@ const SellerLogin = () => {
 
           // Optional: fetch seller status
           try {
-            const statusRes = await axios.get('/api/seller/status', {
+            const statusRes = await axios.get("/api/seller/status", {
               headers: {
                 Authorization: `Bearer ${data.token}`,
               },
             });
             console.log("Seller status:", statusRes.data);
           } catch (statusError) {
-            console.error("Error fetching seller status:", statusError.response?.data?.message || statusError.message);
+            console.error(
+              "Error fetching seller status:",
+              statusError.response?.data?.message || statusError.message
+            );
           }
         }
       } else {
@@ -63,7 +70,8 @@ const SellerLogin = () => {
       >
         <div className="flex flex-col gap-5 m-auto items-start p-8 py-12 min-w-80 sm:min-w-88 rounded-lg shadow-xl border border-gray-200">
           <p className="text-2xl font-medium m-auto">
-            <span className="text-primary">Seller</span> {authState === "login" ? "Login" : "Sign Up"}
+            <span className="text-primary">Seller</span>{" "}
+            {authState === "login" ? "Login" : "Sign Up"}
           </p>
 
           {authState === "register" && (
@@ -94,28 +102,42 @@ const SellerLogin = () => {
 
           <div className="w-full">
             <p>Password</p>
-            <input
-              type="password"
-              placeholder="Enter your password"
-              className="border border-gray-200 rounded w-full p-2 mt-1 outline-primary"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <input
+                onChange={(e) => setPassword(e.target.value)}
+                value={password}
+                placeholder="type here"
+                className="border border-gray-200 rounded w-full p-2 pr-10 mt-1 outline-primary"
+                type={showPassword ? "text" : "password"}
+                required
+              />
+              <span
+                onClick={() => setShowPassword((prev) => !prev)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xl cursor-pointer select-none"
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </span>
+            </div>
           </div>
 
           <p>
             {authState === "register" ? (
               <>
                 Already have an account?{" "}
-                <span onClick={() => setAuthState("login")} className="text-primary cursor-pointer">
+                <span
+                  onClick={() => setAuthState("login")}
+                  className="text-primary cursor-pointer"
+                >
                   Login
                 </span>
               </>
             ) : (
               <>
                 Don't have an account?{" "}
-                <span onClick={() => setAuthState("register")} className="text-primary cursor-pointer">
+                <span
+                  onClick={() => setAuthState("register")}
+                  className="text-primary cursor-pointer"
+                >
                   Sign Up
                 </span>
               </>
