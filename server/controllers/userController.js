@@ -117,8 +117,14 @@ export const logout = async (req, res) => {
 
 // controllers/userController.js
 export const getUserProfile = async (req, res) => {
-  res.json({ success: true, user: req.user });
+    try {
+        const user = await User.findById(req.userId).select("-password");
+        res.json({ success: true, user });
+    } catch (error) {
+        res.status(500).json({ success: false, message: error.message });
+    }
 };
+
 
 export const updateUserProfile = async (req, res) => {
   const user = req.user;
