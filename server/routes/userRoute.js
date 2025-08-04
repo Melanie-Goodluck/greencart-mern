@@ -16,10 +16,16 @@ userRouter.put("/profile", authUser, updateUserProfile);// userRouter.put("/addr
 
 
 userRouter.post("/avatar", upload.single("avatar"), async (req, res) => {
-  const user = await User.findById(req.userId); // from auth middleware
-  user.avatar = `/uploads/${req.file.filename}`;
-  await user.save();
-  res.json({ success: true, avatar: user.avatar });
+  try {
+    const user = await User.findById(req.userId); 
+    user.avatar = `/uploads/${req.file.filename}`;
+    await user.save();
+    res.json({ success: true, avatar: user.avatar });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ success: false, message: "Upload failed" });
+  }
 });
+
 
 export default userRouter;
