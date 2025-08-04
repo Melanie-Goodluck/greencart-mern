@@ -83,3 +83,5 @@ const CustomerProfile = () => {
     </div>
   );
 };
+
+export default CustomerProfile;
