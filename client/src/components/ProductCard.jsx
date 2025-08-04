@@ -14,12 +14,18 @@ const ProductCard = ({product}) => {
             <div className="text-gray-500/60 text-sm">
                 <p>{product.category}</p>
                 <p className="text-gray-700 font-medium text-lg truncate w-full">{product.name}</p>
-                <div className="flex items-center gap-0.5">
-                    {Array(5).fill('').map((_, i) => (
-                            <img key={i} className="md:w-3.5 w-3" src={i < 4 ? assets.star_icon : assets.star_dull_icon} alt="" />
-                    ))}
-                    <p>(4)</p>
-                </div>
+                <div className="flex items-center gap-0.5 mt-1">
+  {Array(5).fill('').map((_, i) => (
+    <img 
+      key={i}
+      src={assets.star_icon} 
+      alt="" 
+      className="md:w-4 w-3.5" 
+    />
+  ))}
+  <p className="text-base ml-2">(5)</p>
+</div>
+
                 <div className="flex items-end justify-between mt-3">
                     <p className="md:text-xl text-base font-medium text-primary">
                         {currency}{product.offerPrice}{" "} <span className="text-gray-500/60 md:text-sm text-xs line-through">{currency}{product.price}</span>
