@@ -114,3 +114,42 @@ export const logout = async (req, res) => {
         res.json({ success: false, message: error.message });
     }
 }
+
+export const getUserProfile = async (req, res) => {
+  const user = await User.findById(req.userId).populate("wishlist");
+  if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+  res.json({
+    success: true,
+    user: {
+      name: user.name,
+      email: user.email,
+      avatar: user.avatar,
+      wishlist: user.wishlist,
+      addresses: user.addresses,
+    }
+  });
+};
+
+export const updateUserProfile = async (req, res) => {
+  const { name, password } = req.body;
+  const user = await User.findById(req.userId);
+  if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+  if (name) user.name = name;
+  if (password) user.password = password; // hash in middleware/model
+
+  await user.save();
+  res.json({ success: true, message: "Profile updated successfully" });
+};
+
+export const updateAddresses = async (req, res) => {
+  const { addresses } = req.body;
+
+  const user = await User.findById(req.userId);
+  user.addresses = addresses;
+
+  await user.save();
+  res.json({ success: true, message: "Addresses updated" });
+};
+
