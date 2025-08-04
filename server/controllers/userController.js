@@ -127,7 +127,7 @@ export const getUserProfile = async (req, res) => {
 
 
 export const updateUserProfile = async (req, res) => {
-  const user = req.user;
+  const user = req.userId;
   const { name, email, password } = req.body;
 
   if (name) user.name = name;
