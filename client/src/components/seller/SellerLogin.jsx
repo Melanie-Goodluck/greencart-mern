@@ -10,7 +10,7 @@ const SellerLogin = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const onSubmitHandler = async (e) => {
+ const onSubmitHandler = async (e) => {
   e.preventDefault();
   try {
     const url = `/api/seller/${authState}`;
@@ -21,12 +21,26 @@ const SellerLogin = () => {
     if (data.success) {
       if (authState === "register") {
         toast.success("Registration successful! Please log in.");
-        setAuthState("login"); // Switch to login mode
-        // Do NOT navigate or set isSeller yet — wait for actual login
+        setAuthState("login");
       } else {
         setIsSeller(true);
-        navigate("/seller");
         toast.success("Login successful");
+
+        // ✅ Fetch seller status if needed
+        try {
+          const statusRes = await axios.get('/api/seller/status', {
+            headers: {
+              Authorization: `Bearer ${data.token}`, // Or `data.user.token` if it’s wrapped
+            },
+          });
+
+          // Optionally handle seller status (e.g., save to context)
+          console.log("Seller status:", statusRes.data);
+        } catch (statusError) {
+          console.error("Error fetching seller status:", statusError.response?.data?.message || statusError.message);
+        }
+
+        // navigate("/seller");
       }
     } else {
       toast.error(data.message);
@@ -35,6 +49,7 @@ const SellerLogin = () => {
     toast.error(error.response?.data?.message || "An error occurred");
   }
 };
+
 
 
   useEffect(() => {
