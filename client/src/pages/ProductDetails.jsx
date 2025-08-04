@@ -36,7 +36,7 @@ const ProductDetails = () => {
 
         try {
             setLoadingWishlist(true);
-            const { data } = await axios.post(`/api/wishlist/${product._id}`);
+            const { data } = await axios.post("/api/wishlist/toggle", { productId: product._id });
             if (data.success) {
                 toast.success("Added to wishlist!");
             } else {

@@ -3,7 +3,8 @@ import Product from "../models/Product.js";
 
 export const toggleWishlist = async (req, res) => {
   try {
-    const userId = req.user.id; // from auth middleware
+    const userId = req.userId;
+ // from auth middleware
     const { productId } = req.body;
 
     const user = await User.findById(userId);
@@ -36,7 +37,7 @@ export const toggleWishlist = async (req, res) => {
 
 export const getWishlist = async (req, res) => {
   try {
-    const user = await User.findById(req.user.id).populate("wishlist");
+    const user = await User.findById(req.userId).populate("wishlist");
 
     if (!user) return res.status(404).json({ success: false, message: "User not found" });
 
