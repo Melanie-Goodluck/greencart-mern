@@ -5,52 +5,49 @@ import toast from "react-hot-toast";
 const SellerLogin = () => {
   const { isSeller, setIsSeller, axios, navigate } = useAppContext();
 
-  const [authState, setAuthState] = useState("login"); // 'login' or 'register'
+  const [authState, setAuthState] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false); // ✅ loading state
 
- const onSubmitHandler = async (e) => {
-  e.preventDefault();
-  try {
-    const url = `/api/seller/${authState}`;
-    const payload = authState === "register" ? { name, email, password } : { email, password };
+  const onSubmitHandler = async (e) => {
+    e.preventDefault();
+    setLoading(true); // ✅ start loader
+    try {
+      const url = `/api/seller/${authState}`;
+      const payload = authState === "register" ? { name, email, password } : { email, password };
+      const { data } = await axios.post(url, payload);
 
-    const { data } = await axios.post(url, payload);
+      if (data.success) {
+        if (authState === "register") {
+          toast.success("Registration successful! Please log in.");
+          setAuthState("login");
+        } else {
+          setIsSeller(true);
+          toast.success("Login successful");
 
-    if (data.success) {
-      if (authState === "register") {
-        toast.success("Registration successful! Please log in.");
-        setAuthState("login");
-      } else {
-        setIsSeller(true);
-        toast.success("Login successful");
-
-        // ✅ Fetch seller status if needed
-        try {
-          const statusRes = await axios.get('/api/seller/status', {
-            headers: {
-              Authorization: `Bearer ${data.token}`, // Or `data.user.token` if it’s wrapped
-            },
-          });
-
-          // Optionally handle seller status (e.g., save to context)
-          console.log("Seller status:", statusRes.data);
-        } catch (statusError) {
-          console.error("Error fetching seller status:", statusError.response?.data?.message || statusError.message);
+          // Optional: fetch seller status
+          try {
+            const statusRes = await axios.get('/api/seller/status', {
+              headers: {
+                Authorization: `Bearer ${data.token}`,
+              },
+            });
+            console.log("Seller status:", statusRes.data);
+          } catch (statusError) {
+            console.error("Error fetching seller status:", statusError.response?.data?.message || statusError.message);
+          }
         }
-
-        // navigate("/seller");
+      } else {
+        toast.error(data.message);
       }
-    } else {
-      toast.error(data.message);
+    } catch (error) {
+      toast.error(error.response?.data?.message || "An error occurred");
+    } finally {
+      setLoading(false); // ✅ stop loader
     }
-  } catch (error) {
-    toast.error(error.response?.data?.message || "An error occurred");
-  }
-};
-
-
+  };
 
   useEffect(() => {
     if (isSeller) {
@@ -125,8 +122,20 @@ const SellerLogin = () => {
             )}
           </p>
 
-          <button className="bg-primary text-white w-full py-2 rounded-md cursor-pointer">
-            {authState === "register" ? "Create Account" : "Login"}
+          <button
+            type="submit"
+            disabled={loading}
+            className={`bg-primary text-white w-full py-2 rounded-md cursor-pointer transition-all ${
+              loading ? "opacity-60 cursor-not-allowed" : ""
+            }`}
+          >
+            {loading
+              ? authState === "register"
+                ? "Creating..."
+                : "Logging in..."
+              : authState === "register"
+              ? "Create Account"
+              : "Login"}
           </button>
         </div>
       </form>
