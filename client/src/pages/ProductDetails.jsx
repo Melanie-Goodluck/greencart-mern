@@ -8,9 +8,13 @@ import toast from "react-hot-toast";
 const ProductDetails = () => {
     const { products, navigate, currency, addToCart, axios, user } = useAppContext();
     const { id } = useParams();
+
     const [relatedProducts, setRelatedProducts] = useState([]);
     const [thumbnail, setThumbnail] = useState(null);
     const [loadingWishlist, setLoadingWishlist] = useState(false);
+
+    // ✅ [1] NEW STATE TO TRACK IF IN WISHLIST
+    const [isWishlisted, setIsWishlisted] = useState(false);
 
     const product = products.find((item) => item._id === id);
 
@@ -28,22 +32,44 @@ const ProductDetails = () => {
         setThumbnail(product?.image[0] ? product.image[0] : null);
     }, [product]);
 
+    // ✅ [2] CHECK IF PRODUCT IS IN WISHLIST
+    useEffect(() => {
+        const checkWishlist = async () => {
+            if (user && product?._id) {
+                try {
+                    const { data } = await axios.get(`/api/wishlist/check/${product._id}`);
+                    setIsWishlisted(data.inWishlist);
+                } catch (err) {
+                    console.error(err);
+                }
+            }
+        };
+        checkWishlist();
+    }, [user, product]);
+
+    // ✅ [3] HANDLE TOGGLE WISHLIST ACTION
     const handleAddToWishlist = async () => {
         if (!user) {
-            toast.error("Please log in to save products");
+            toast.error("Please log in to manage wishlist");
             return;
         }
 
         try {
             setLoadingWishlist(true);
             const { data } = await axios.post("/api/wishlist/toggle", { productId: product._id });
+
             if (data.success) {
-                toast.success("Added to wishlist!");
+                setIsWishlisted(data.inWishlist);
+                if (data.inWishlist) {
+                    toast.success("Added to wishlist!");
+                } else {
+                    toast.success("Removed from wishlist!");
+                }
             } else {
                 toast.error(data.message);
             }
         } catch (error) {
-            toast.error(error.response?.data?.message || "Failed to save product");
+            toast.error(error.response?.data?.message || "Action failed");
         } finally {
             setLoadingWishlist(false);
         }
@@ -110,12 +136,20 @@ const ProductDetails = () => {
                         </button>
                     </div>
 
+                    {/* ✅ [4] UPDATED WISHLIST BUTTON */}
                     <button 
                         onClick={handleAddToWishlist} 
                         disabled={loadingWishlist}
-                        className="w-full mt-3 py-3.5 cursor-pointer font-medium border border-primary text-primary hover:bg-primary/10 transition"
+                        className={`w-full mt-3 py-3.5 cursor-pointer font-medium border transition 
+                            ${isWishlisted ? 'border-red-500 text-red-500 hover:bg-red-100' 
+                                           : 'border-primary text-primary hover:bg-primary/10'}`}
                     >
-                        {loadingWishlist ? "Saving..." : "❤️ Save to Wishlist"}
+                        {loadingWishlist
+                            ? "Processing..."
+                            : isWishlisted
+                                ? "❤️ Remove from Wishlist"
+                                : "🤍 Save to Wishlist"
+                        }
                     </button>
                 </div>
             </div>

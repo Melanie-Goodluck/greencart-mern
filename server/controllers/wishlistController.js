@@ -35,6 +35,24 @@ export const toggleWishlist = async (req, res) => {
   }
 };
 
+// ✅ Add this to your wishlist.controller.js
+export const checkWishlistStatus = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+
+    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+
+    const { productId } = req.params;
+    const inWishlist = user.wishlist.includes(productId);
+
+    res.json({ success: true, inWishlist });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+
 export const getWishlist = async (req, res) => {
   try {
     const user = await User.findById(req.userId).populate("wishlist");
