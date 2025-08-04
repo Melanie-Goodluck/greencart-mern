@@ -114,3 +114,31 @@ export const logout = async (req, res) => {
         res.json({ success: false, message: error.message });
     }
 }
+
+// controllers/userController.js
+export const getUserProfile = async (req, res) => {
+  res.json({ success: true, user: req.user });
+};
+
+export const updateUserProfile = async (req, res) => {
+  const user = req.user;
+  const { name, email, password } = req.body;
+
+  if (name) user.name = name;
+  if (email) user.email = email;
+  if (password) {
+    const bcrypt = await import('bcryptjs');
+    user.password = await bcrypt.hash(password, 10);
+  }
+
+  const updatedUser = await user.save();
+  res.json({
+    success: true,
+    message: 'Profile updated successfully',
+    user: {
+      _id: updatedUser._id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+    },
+  });
+};
