@@ -127,24 +127,35 @@ export const getUserProfile = async (req, res) => {
 
 
 export const updateUserProfile = async (req, res) => {
-  const user = req.userId;
-  const { name, email, password } = req.body;
+  try {
+    const user = await User.findById(req.userId); // ✅ Fetch actual user document
 
-  if (name) user.name = name;
-  if (email) user.email = email;
-  if (password) {
-    const bcrypt = await import('bcryptjs');
-    user.password = await bcrypt.hash(password, 10);
+    if (!user) {
+      return res.status(404).json({ success: false, message: 'User not found' });
+    }
+
+    const { name, email, password } = req.body;
+
+    if (name) user.name = name;
+    if (email) user.email = email;
+
+    if (password) {
+      const bcrypt = await import('bcryptjs');
+      user.password = await bcrypt.hash(password, 10);
+    }
+
+    const updatedUser = await user.save();
+
+    res.json({
+      success: true,
+      message: 'Profile updated successfully',
+      user: {
+        _id: updatedUser._id,
+        name: updatedUser.name,
+        email: updatedUser.email,
+      },
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
   }
-
-  const updatedUser = await user.save();
-  res.json({
-    success: true,
-    message: 'Profile updated successfully',
-    user: {
-      _id: updatedUser._id,
-      name: updatedUser.name,
-      email: updatedUser.email,
-    },
-  });
 };
