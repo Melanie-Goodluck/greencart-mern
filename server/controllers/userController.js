@@ -33,7 +33,7 @@ export const register = async (req, res) => {
 
         return res.json({
             success: true,
-            // message: "User registered successfully",
+            message: "User registered successfully",
             user: {
                 email: user.email,
                 name: user.name
@@ -73,7 +73,7 @@ export const login = async (req, res) => {
 
         return res.json({
             success: true,
-            // message: "User logged in successfully",
+            message: "User logged in successfully",
             user: {
                 email: user.email,
                 name: user.name

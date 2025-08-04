@@ -21,12 +21,10 @@ const Login = () => {
 
       if (data.success) {
         if (state === "login") {
-          toast.success("Login successful");
           setUser(data.user);
           setShowUserLogin(false);
           navigate("/");
         } else {
-          toast.success("User registered successfully");
           setState("login"); // Switch to login form
           setName("");
           setEmail("");
