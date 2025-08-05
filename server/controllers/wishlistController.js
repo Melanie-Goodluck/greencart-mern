@@ -85,3 +85,18 @@ export const removeFromWishlist = async (req, res) => {
   }
 };
 
+// GET /api/wishlist/check/:productId
+export const checkWishlist = async (req, res) => {
+  try {
+    const userId = req.user.id;
+    const productId = req.params.productId;
+
+    const isWishlisted = await Wishlist.findOne({ user: userId, product: productId });
+
+    res.status(200).json({ inWishlist: !!isWishlisted });
+  } catch (err) {
+    res.status(500).json({ message: "Server error while checking wishlist" });
+  }
+};
+
+

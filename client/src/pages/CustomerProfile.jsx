@@ -26,7 +26,7 @@ const CustomerProfile = () => {
 
   const fetchWishlist = async () => {
     try {
-      const { data } = await axios.get('/api/user/wishlist');
+      const { data } = await axios.get('/api/wishlist/wishlist');
       if (data.success) {
         setWishlist(data.wishlist);
       }
@@ -63,7 +63,7 @@ const CustomerProfile = () => {
 
   const handleRemoveFromWishlist = async (productId) => {
     try {
-      const { data } = await axios.delete(`/api/user/wishlist/${productId}`);
+      const { data } = await axios.delete(`/api/wishlist/wishlist/${productId}`);
       if (data.success) {
         toast.success(data.message);
         setWishlist(wishlist.filter(item => item._id !== productId));
