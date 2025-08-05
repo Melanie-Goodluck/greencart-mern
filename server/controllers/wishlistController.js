@@ -27,6 +27,7 @@ export const toggleWishlist = async (req, res) => {
       success: true,
       message: index > -1 ? "Removed from wishlist" : "Added to wishlist",
       wishlist: user.wishlist,
+      inWishlist: index === -1,
     });
 
   } catch (error) {
