@@ -66,3 +66,22 @@ export const getWishlist = async (req, res) => {
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
+
+// DELETE /api/user/wishlist/:productId
+export const removeFromWishlist = async (req, res) => {
+  try {
+    const { productId } = req.params;
+
+    const user = await User.findById(req.userId);
+    user.wishlist = user.wishlist.filter(
+      (item) => item.toString() !== productId
+    );
+
+    await user.save();
+
+    res.json({ success: true, message: 'Item removed from wishlist' });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
