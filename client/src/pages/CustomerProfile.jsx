@@ -13,7 +13,13 @@ const CustomerProfile = () => {
 
   // Address management states
   const [addresses, setAddresses] = useState([]);
-  const [addressForm, setAddressForm] = useState({ id: "", street: "", city: "", state: "", zip: "" });
+  const [addressForm, setAddressForm] = useState({
+    id: "",
+    street: "",
+    city: "",
+    state: "",
+    zip: "",
+  });
   const [isEditingAddress, setIsEditingAddress] = useState(false);
 
   // Fetch user profile and addresses on load
@@ -75,14 +81,20 @@ const CustomerProfile = () => {
     e.preventDefault();
     try {
       if (isEditingAddress) {
-        const { data } = await axios.put(`/api/user/addresses/${addressForm.id}`, addressForm);
+        const { data } = await axios.put(
+          `/api/user/addresses/${addressForm.id}`,
+          addressForm
+        );
         if (data.success) {
           setAddresses(data.addresses);
           toast.success("Address updated");
         }
       } else {
         const newId = uuidv4();
-        const { data } = await axios.post("/api/user/addresses", { ...addressForm, id: newId });
+        const { data } = await axios.post("/api/user/addresses", {
+          ...addressForm,
+          id: newId,
+        });
         if (data.success) {
           setAddresses(data.addresses);
           toast.success("Address added");
@@ -197,28 +209,39 @@ const CustomerProfile = () => {
         </button>
       </form>
 
-      <ul className="space-y-2">
-        {addresses.map((a) => (
-          <li
-            key={a.id}
-            className="border p-3 rounded shadow flex justify-between items-center"
-          >
-            <div>
-              <p>
-                {a.street}, {a.city}, {a.state} - {a.zip}
-              </p>
-            </div>
-            <div className="space-x-2">
-              <button onClick={() => editAddress(a)} className="text-blue-600">
-                Edit
-              </button>
-              <button onClick={() => deleteAddress(a.id)} className="text-red-600">
-                Delete
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
+      <h3 className="text-md font-semibold mb-2">Your Saved Addresses</h3>
+      {addresses.length === 0 ? (
+        <p className="text-gray-500">No addresses added yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {addresses.map((a) => (
+            <li
+              key={a.id}
+              className="border p-3 rounded shadow flex justify-between items-center"
+            >
+              <div>
+                <p>
+                  {a.street}, {a.city}, {a.state} - {a.zip}
+                </p>
+              </div>
+              <div className="space-x-2">
+                <button
+                  onClick={() => editAddress(a)}
+                  className="text-blue-600 hover:underline"
+                >
+                  Edit
+                </button>
+                <button
+                  onClick={() => deleteAddress(a.id)}
+                  className="text-red-600 hover:underline"
+                >
+                  Delete
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 };
