@@ -213,13 +213,18 @@ export const deleteAddress = async (req, res) => {
 
 export const getUserSavedAddresses = async (req, res) => {
   try {
-    const userId = req.user._id;
-
-    const orders = await Order.find({ user: userId }).select("address"); // or whatever field you store address under
+    const userId = req.userId;
+    const orders = await Order.find({ userId }).select("address");
 
     const addresses = orders
       .map((order) => order.address)
-      .filter((addr) => addr?.street && addr?.city && addr?.state) // basic filtering
+      .filter(
+        (addr) =>
+          typeof addr === "object" &&
+          addr?.street &&
+          addr?.city &&
+          addr?.state
+      )
       .reduce((acc, curr) => {
         const exists = acc.some(
           (a) =>
@@ -234,6 +239,8 @@ export const getUserSavedAddresses = async (req, res) => {
 
     res.status(200).json({ success: true, addresses });
   } catch (error) {
-    res.status(500).json({ success: false, message: "Error fetching saved addresses" });
+    res
+      .status(500)
+      .json({ success: false, message: "Error fetching saved addresses" });
   }
 };
