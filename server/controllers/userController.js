@@ -1,7 +1,6 @@
 import User from "../models/User.js";
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import Order from "../models/Order.js";
 
 
 // Register a new user : /api/user/register
@@ -158,89 +157,5 @@ export const updateUserProfile = async (req, res) => {
     });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// Get all addresses
-export const getAddresses = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId);
-    res.json({ success: true, addresses: user.addresses });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// Add new address
-export const addAddress = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId);
-    const newAddress = { id: req.body.id, ...req.body }; // id comes from frontend
-    user.addresses.push(newAddress);
-    await user.save();
-    res.json({ success: true, message: "Address added", addresses: user.addresses });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// Edit address
-export const updateAddress = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId);
-    const addressIndex = user.addresses.findIndex(a => a.id === req.params.id);
-    if (addressIndex === -1) return res.status(404).json({ success: false, message: "Address not found" });
-
-    user.addresses[addressIndex] = { ...user.addresses[addressIndex], ...req.body };
-    await user.save();
-    res.json({ success: true, message: "Address updated", addresses: user.addresses });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-// Delete address
-export const deleteAddress = async (req, res) => {
-  try {
-    const user = await User.findById(req.userId);
-    user.addresses = user.addresses.filter(a => a.id !== req.params.id);
-    await user.save();
-    res.json({ success: true, message: "Address deleted", addresses: user.addresses });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
-};
-
-export const getUserSavedAddresses = async (req, res) => {
-  try {
-    const userId = req.userId;
-    const orders = await Order.find({ userId }).select("address");
-
-    const addresses = orders
-      .map((order) => order.address)
-      .filter(
-        (addr) =>
-          typeof addr === "object" &&
-          addr?.street &&
-          addr?.city &&
-          addr?.state
-      )
-      .reduce((acc, curr) => {
-        const exists = acc.some(
-          (a) =>
-            a.street === curr.street &&
-            a.city === curr.city &&
-            a.state === curr.state &&
-            a.zip === curr.zip
-        );
-        if (!exists) acc.push(curr);
-        return acc;
-      }, []);
-
-    res.status(200).json({ success: true, addresses });
-  } catch (error) {
-    res
-      .status(500)
-      .json({ success: false, message: "Error fetching saved addresses" });
   }
 };
