@@ -1,6 +1,7 @@
 import User from "../models/User.js";
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import Order from "../models/Order.js";
 
 
 // Register a new user : /api/user/register
@@ -210,3 +211,29 @@ export const deleteAddress = async (req, res) => {
   }
 };
 
+export const getUserSavedAddresses = async (req, res) => {
+  try {
+    const userId = req.user._id;
+
+    const orders = await Order.find({ user: userId }).select("address"); // or whatever field you store address under
+
+    const addresses = orders
+      .map((order) => order.address)
+      .filter((addr) => addr?.street && addr?.city && addr?.state) // basic filtering
+      .reduce((acc, curr) => {
+        const exists = acc.some(
+          (a) =>
+            a.street === curr.street &&
+            a.city === curr.city &&
+            a.state === curr.state &&
+            a.zip === curr.zip
+        );
+        if (!exists) acc.push(curr);
+        return acc;
+      }, []);
+
+    res.status(200).json({ success: true, addresses });
+  } catch (error) {
+    res.status(500).json({ success: false, message: "Error fetching saved addresses" });
+  }
+};

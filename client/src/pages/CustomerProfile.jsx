@@ -24,32 +24,33 @@ const CustomerProfile = () => {
 
   // Fetch user profile and addresses on load
   useEffect(() => {
-    const fetchProfile = async () => {
-      try {
-        const { data } = await axios.get("/api/user/profile");
-        if (data.success) {
-          setName(data.user.name);
-          setEmail(data.user.email);
-        }
-      } catch (error) {
-        toast.error("Failed to load profile");
+  const fetchProfile = async () => {
+    try {
+      const { data } = await axios.get("/api/user/profile");
+      if (data.success) {
+        setName(data.user.name);
+        setEmail(data.user.email);
       }
-    };
+    } catch (error) {
+      toast.error("Failed to load profile");
+    }
+  };
 
-    const fetchAddresses = async () => {
-      try {
-        const { data } = await axios.get("/api/user/addresses");
-        if (data.success) {
-          setAddresses(data.addresses);
-        }
-      } catch (error) {
-        toast.error("Failed to load addresses");
+  const fetchAddresses = async () => {
+    try {
+      const { data } = await axios.get("/api/user/saved-addresses");
+      if (data.success) {
+        setAddresses(data.addresses);
       }
-    };
+    } catch (error) {
+      toast.error("Failed to load saved addresses");
+    }
+  };
 
-    fetchProfile();
-    fetchAddresses();
-  }, []);
+  fetchProfile();
+  fetchAddresses();
+}, []);
+
 
   const handleUpdate = async (e) => {
     e.preventDefault();
