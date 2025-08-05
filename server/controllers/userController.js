@@ -134,10 +134,9 @@ export const updateUserProfile = async (req, res) => {
       return res.status(404).json({ success: false, message: 'User not found' });
     }
 
-    const { name, email, password } = req.body;
+    const { name, password } = req.body;
 
     if (name) user.name = name;
-    if (email) user.email = email;
 
     if (password) {
       const bcrypt = await import('bcryptjs');

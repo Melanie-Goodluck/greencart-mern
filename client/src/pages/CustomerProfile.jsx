@@ -32,8 +32,7 @@ const CustomerProfile = () => {
       setLoading(true);
       const { data } = await axios.put('/api/user/profile', {
         name,
-        email,
-        password: password || undefined,
+        password: password || undefined, // ✅ remove email from payload
       });
 
       if (data.success) {
@@ -51,6 +50,16 @@ const CustomerProfile = () => {
     <div className="max-w-md mx-auto mt-10 p-4 shadow rounded bg-white">
       <h2 className="text-xl font-semibold mb-4">Edit Profile</h2>
       <form onSubmit={handleUpdate} className="space-y-4">
+        {/* Email - read-only */}
+        <input
+          type="email"
+          className="w-full border p-2 rounded bg-gray-100 cursor-not-allowed"
+          value={email}
+          disabled
+          readOnly
+        />
+
+        {/* Full Name - editable */}
         <input
           type="text"
           placeholder="Full Name"
@@ -58,13 +67,8 @@ const CustomerProfile = () => {
           value={name}
           onChange={(e) => setName(e.target.value)}
         />
-        <input
-          type="email"
-          placeholder="Email"
-          className="w-full border p-2 rounded"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
+
+        {/* Password - optional */}
         <input
           type="password"
           placeholder="New Password (leave blank to keep current)"
@@ -72,6 +76,7 @@ const CustomerProfile = () => {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+
         <button
           type="submit"
           className="bg-green-600 text-white w-full py-2 rounded hover:bg-green-700"
