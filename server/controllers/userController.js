@@ -159,3 +159,54 @@ export const updateUserProfile = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// Get all addresses
+export const getAddresses = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    res.json({ success: true, addresses: user.addresses });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Add new address
+export const addAddress = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    const newAddress = { id: req.body.id, ...req.body }; // id comes from frontend
+    user.addresses.push(newAddress);
+    await user.save();
+    res.json({ success: true, message: "Address added", addresses: user.addresses });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Edit address
+export const updateAddress = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    const addressIndex = user.addresses.findIndex(a => a.id === req.params.id);
+    if (addressIndex === -1) return res.status(404).json({ success: false, message: "Address not found" });
+
+    user.addresses[addressIndex] = { ...user.addresses[addressIndex], ...req.body };
+    await user.save();
+    res.json({ success: true, message: "Address updated", addresses: user.addresses });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Delete address
+export const deleteAddress = async (req, res) => {
+  try {
+    const user = await User.findById(req.userId);
+    user.addresses = user.addresses.filter(a => a.id !== req.params.id);
+    await user.save();
+    res.json({ success: true, message: "Address deleted", addresses: user.addresses });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
