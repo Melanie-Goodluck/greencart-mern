@@ -188,15 +188,21 @@ const CustomerProfile = () => {
                 </div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {wishlist.map((product) => (
+                  {wishlist.map((product) => {
+                    // Safety check to ensure product has required properties
+                    if (!product || !product._id || !product.image || !product.image[0]) {
+                      return null;
+                    }
+                    
+                    return (
                     <div key={product._id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
                       {/* Product Image */}
                       <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
                         <img
                           src={product.image[0]}
-                          alt={product.name}
+                          alt={product.name || 'Product'}
                           className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
-                          onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                          onClick={() => navigate(`/products/${product.category?.toLowerCase() || 'products'}/${product._id}`)}
                         />
                       </div>
 
@@ -204,27 +210,27 @@ const CustomerProfile = () => {
                       <div className="space-y-2">
                         <h3 
                           className="font-medium text-gray-900 cursor-pointer hover:text-green-600 transition-colors"
-                          onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                          onClick={() => navigate(`/products/${product.category?.toLowerCase() || 'products'}/${product._id}`)}
                           style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
                         >
-                          {product.name}
+                          {product.name || 'Unnamed Product'}
                         </h3>
                         
                         <div className="flex items-center gap-2">
                           <span className="text-gray-500 line-through text-sm">
-                            {currency}{product.price}
+                            {currency}{product.price || 0}
                           </span>
                           <span className="font-semibold text-green-600">
-                            {currency}{product.offerPrice}
+                            {currency}{product.offerPrice || product.price || 0}
                           </span>
                         </div>
 
-                        <p className="text-sm text-gray-500 capitalize">{product.category}</p>
+                        <p className="text-sm text-gray-500 capitalize">{product.category || 'Uncategorized'}</p>
 
                         {/* Action Buttons */}
                         <div className="flex gap-2 pt-2">
                           <button
-                            onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                            onClick={() => navigate(`/products/${product.category?.toLowerCase() || 'products'}/${product._id}`)}
                             className="flex-1 bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition-colors"
                           >
                             View Product
@@ -238,7 +244,8 @@ const CustomerProfile = () => {
                         </div>
                       </div>
                     </div>
-                  ))}
+                    );
+                  }).filter(Boolean)}
                 </div>
               )}
             </div>

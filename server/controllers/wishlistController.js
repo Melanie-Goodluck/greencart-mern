@@ -103,17 +103,35 @@ export const getWishlist = async (req, res) => {
     console.log("User wishlist array:", user.wishlist);
     console.log("Wishlist length:", user.wishlist.length);
 
-    // Try without populate first to see if basic query works
-    console.log("Returning basic wishlist without populate...");
-    res.json({ 
-      success: true, 
-      wishlist: user.wishlist,
-      debug: {
-        userId: userId,
-        wishlistIds: user.wishlist,
-        count: user.wishlist.length
-      }
-    });
+    // If wishlist is empty, return empty array
+    if (!user.wishlist || user.wishlist.length === 0) {
+      console.log("Wishlist is empty");
+      return res.json({ success: true, wishlist: [] });
+    }
+
+    // Try to populate the products
+    console.log("Attempting to populate products...");
+    
+    try {
+      const populatedUser = await User.findById(userId).populate('wishlist');
+      console.log("Populated wishlist:", populatedUser.wishlist);
+      
+      // Filter out null/undefined products (in case some products were deleted)
+      const validProducts = populatedUser.wishlist.filter(product => product && product._id);
+      console.log("Valid products count:", validProducts.length);
+      
+      res.json({ success: true, wishlist: validProducts });
+      
+    } catch (populateError) {
+      console.error("Populate error:", populateError);
+      
+      // If populate fails, try to get products manually
+      console.log("Populate failed, trying manual product fetch...");
+      const products = await Product.find({ _id: { $in: user.wishlist } });
+      console.log("Manually fetched products:", products.length);
+      
+      res.json({ success: true, wishlist: products });
+    }
 
   } catch (error) {
     console.error("=== GET WISHLIST ERROR ===");
@@ -123,8 +141,7 @@ export const getWishlist = async (req, res) => {
     res.status(500).json({ 
       success: false, 
       message: "Server error", 
-      error: error.message,
-      stack: error.stack 
+      error: error.message
     });
   }
 };
