@@ -184,3 +184,37 @@ export const getAllOrders = async (req, res) => {
         res.json({ success: false, message: error.message });
     }
 }
+
+// ✅ NEW: Delete order by user : /api/order/delete
+export const deleteUserOrder = async (req, res) => {
+    try {
+        const { orderId } = req.body;
+        const { userId } = req; // This comes from authUser middleware
+
+        if (!orderId) {
+            return res.json({ success: false, message: "Order ID is required" });
+        }
+
+        // Find the order and verify it belongs to the user
+        const order = await Order.findOne({ _id: orderId, userId });
+        
+        if (!order) {
+            return res.json({ success: false, message: "Order not found or unauthorized" });
+        }
+
+        // Only allow deletion if order is not paid (COD) or if it's in certain statuses
+        if (order.paymentType === 'Online' && order.isPaid && order.status !== 'Order Placed') {
+            return res.json({ 
+                success: false, 
+                message: "Cannot delete paid orders that are already being processed" 
+            });
+        }
+
+        // Delete the order
+        await Order.findByIdAndDelete(orderId);
+        
+        return res.json({ success: true, message: "Order deleted successfully" });
+    } catch (error) {
+        return res.json({ success: false, message: error.message });
+    }
+}
