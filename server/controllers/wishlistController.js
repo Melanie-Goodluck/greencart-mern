@@ -3,8 +3,12 @@ import Product from "../models/Product.js";
 
 export const toggleWishlist = async (req, res) => {
   try {
-    const userId = req.userId; // from auth middleware
+    console.log("Toggle wishlist called");
+    const userId = req.userId;
     const { productId } = req.body;
+
+    console.log("UserId:", userId);
+    console.log("ProductId:", productId);
 
     if (!userId) {
       return res.status(401).json({ success: false, message: "Authentication required" });
@@ -23,10 +27,8 @@ export const toggleWishlist = async (req, res) => {
     const index = user.wishlist.indexOf(productId);
 
     if (index > -1) {
-      // Product already in wishlist, remove it
       user.wishlist.splice(index, 1);
     } else {
-      // Add to wishlist
       user.wishlist.push(productId);
     }
 
@@ -41,14 +43,18 @@ export const toggleWishlist = async (req, res) => {
 
   } catch (error) {
     console.error("Toggle wishlist error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
   }
 };
 
 export const checkWishlistStatus = async (req, res) => {
   try {
-    const userId = req.userId; // from auth middleware
+    console.log("Check wishlist status called");
+    const userId = req.userId;
     const { productId } = req.params;
+
+    console.log("UserId:", userId);
+    console.log("ProductId:", productId);
 
     if (!userId) {
       return res.status(401).json({ success: false, message: "Authentication required" });
@@ -65,38 +71,60 @@ export const checkWishlistStatus = async (req, res) => {
     }
 
     const inWishlist = user.wishlist.includes(productId);
+    console.log("Is in wishlist:", inWishlist);
 
     res.json({ success: true, inWishlist });
   } catch (error) {
     console.error("Check wishlist status error:", error);
-    res.status(500).json({ success: false, message: "Server error" });
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
   }
 };
 
 export const getWishlist = async (req, res) => {
   try {
-    const userId = req.userId; // from auth middleware
+    console.log("=== GET WISHLIST CALLED ===");
+    const userId = req.userId;
+    console.log("User ID from auth middleware:", userId);
 
     if (!userId) {
+      console.log("No userId found - authentication failed");
       return res.status(401).json({ success: false, message: "Authentication required" });
     }
 
-    console.log("Fetching wishlist for user:", userId); // Debug log
-
-    const user = await User.findById(userId).populate({
-      path: "wishlist",
-      model: "Product" // Make sure this matches your Product model name exactly
-    });
+    console.log("Finding user by ID:", userId);
+    const user = await User.findById(userId);
+    console.log("User found:", user ? "Yes" : "No");
 
     if (!user) {
+      console.log("User not found in database");
       return res.status(404).json({ success: false, message: "User not found" });
     }
 
-    console.log("User wishlist:", user.wishlist); // Debug log
+    console.log("User wishlist array:", user.wishlist);
+    console.log("Wishlist length:", user.wishlist.length);
 
-    res.json({ success: true, wishlist: user.wishlist || [] });
+    // Try without populate first to see if basic query works
+    console.log("Returning basic wishlist without populate...");
+    res.json({ 
+      success: true, 
+      wishlist: user.wishlist,
+      debug: {
+        userId: userId,
+        wishlistIds: user.wishlist,
+        count: user.wishlist.length
+      }
+    });
+
   } catch (error) {
-    console.error("Get wishlist error:", error);
-    res.status(500).json({ success: false, message: "Server error", error: error.message });
+    console.error("=== GET WISHLIST ERROR ===");
+    console.error("Error name:", error.name);
+    console.error("Error message:", error.message);
+    console.error("Full error:", error);
+    res.status(500).json({ 
+      success: false, 
+      message: "Server error", 
+      error: error.message,
+      stack: error.stack 
+    });
   }
 };
