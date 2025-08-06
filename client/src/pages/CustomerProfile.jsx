@@ -3,12 +3,17 @@ import { useAppContext } from "../context/AppContext";
 import { useEffect, useState } from "react";
 
 const CustomerProfile = () => {
-  const { axios, setUser } = useAppContext();
+  const { axios, setUser, currency, navigate } = useAppContext();
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  
+  // ✅ NEW STATE FOR WISHLIST
+  const [wishlist, setWishlist] = useState([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [activeTab, setActiveTab] = useState('profile'); // 'profile' or 'wishlist'
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -26,18 +31,41 @@ const CustomerProfile = () => {
     fetchProfile();
   }, []);
 
+  // ✅ FETCH WISHLIST WHEN WISHLIST TAB IS ACTIVE
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      try {
+        setWishlistLoading(true);
+        const { data } = await axios.get('/api/wishlist');
+        if (data.success) {
+          setWishlist(data.wishlist);
+        }
+      } catch (error) {
+        console.error('Failed to load wishlist:', error);
+        toast.error('Failed to load wishlist');
+      } finally {
+        setWishlistLoading(false);
+      }
+    };
+
+    if (activeTab === 'wishlist') {
+      fetchWishlist();
+    }
+  }, [activeTab]);
+
   const handleUpdate = async (e) => {
     e.preventDefault();
     try {
       setLoading(true);
       const { data } = await axios.put('/api/user/profile', {
         name,
-        password: password || undefined, // ✅ remove email from payload
+        password: password || undefined,
       });
 
       if (data.success) {
         toast.success('Profile updated');
         setUser(data.user);
+        setPassword(''); // Clear password field after successful update
       }
     } catch (err) {
       toast.error(err.response?.data?.message || 'Update failed');
@@ -46,45 +74,177 @@ const CustomerProfile = () => {
     }
   };
 
+  // ✅ REMOVE ITEM FROM WISHLIST
+  const handleRemoveFromWishlist = async (productId) => {
+    try {
+      const { data } = await axios.post("/api/wishlist/toggle", { productId });
+      
+      if (data.success) {
+        // Remove item from local state
+        setWishlist(prev => prev.filter(item => item._id !== productId));
+        toast.success("Removed from wishlist!");
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to remove item");
+    }
+  };
+
   return (
-    <div className="max-w-md mx-auto mt-10 p-4 shadow rounded bg-white">
-      <h2 className="text-xl font-semibold mb-4">Edit Profile</h2>
-      <form onSubmit={handleUpdate} className="space-y-4">
-        {/* Email - read-only */}
-        <input
-          type="email"
-          className="w-full border p-2 rounded bg-gray-100 cursor-not-allowed"
-          value={email}
-          disabled
-          readOnly
-        />
+    <div className="max-w-4xl mx-auto mt-10 p-4">
+      {/* ✅ TAB NAVIGATION */}
+      <div className="bg-white rounded-lg shadow">
+        <div className="flex border-b">
+          <button
+            onClick={() => setActiveTab('profile')}
+            className={`px-6 py-3 font-medium ${
+              activeTab === 'profile'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            Edit Profile
+          </button>
+          <button
+            onClick={() => setActiveTab('wishlist')}
+            className={`px-6 py-3 font-medium ${
+              activeTab === 'wishlist'
+                ? 'text-green-600 border-b-2 border-green-600'
+                : 'text-gray-500 hover:text-gray-700'
+            }`}
+          >
+            My Wishlist ({wishlist.length})
+          </button>
+        </div>
 
-        {/* Full Name - editable */}
-        <input
-          type="text"
-          placeholder="Full Name"
-          className="w-full border p-2 rounded"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
+        <div className="p-6">
+          {/* ✅ PROFILE TAB */}
+          {activeTab === 'profile' && (
+            <div className="max-w-md mx-auto">
+              <h2 className="text-xl font-semibold mb-4">Edit Profile</h2>
+              <form onSubmit={handleUpdate} className="space-y-4">
+                {/* Email - read-only */}
+                <input
+                  type="email"
+                  className="w-full border p-2 rounded bg-gray-100 cursor-not-allowed"
+                  value={email}
+                  disabled
+                  readOnly
+                />
 
-        {/* Password - optional */}
-        <input
-          type="password"
-          placeholder="New Password (leave blank to keep current)"
-          className="w-full border p-2 rounded"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
+                {/* Full Name - editable */}
+                <input
+                  type="text"
+                  placeholder="Full Name"
+                  className="w-full border p-2 rounded"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  required
+                />
 
-        <button
-          type="submit"
-          className="bg-green-600 text-white w-full py-2 rounded hover:bg-green-700"
-          disabled={loading}
-        >
-          {loading ? 'Updating...' : 'Update Profile'}
-        </button>
-      </form>
+                {/* Password - optional */}
+                <input
+                  type="password"
+                  placeholder="New Password (leave blank to keep current)"
+                  className="w-full border p-2 rounded"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+
+                <button
+                  type="submit"
+                  className="bg-green-600 text-white w-full py-2 rounded hover:bg-green-700 disabled:opacity-50"
+                  disabled={loading}
+                >
+                  {loading ? 'Updating...' : 'Update Profile'}
+                </button>
+              </form>
+            </div>
+          )}
+
+          {/* ✅ WISHLIST TAB */}
+          {activeTab === 'wishlist' && (
+            <div>
+              <h2 className="text-xl font-semibold mb-4">My Wishlist</h2>
+              
+              {wishlistLoading ? (
+                <div className="text-center py-8">
+                  <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
+                  <p className="mt-2 text-gray-500">Loading wishlist...</p>
+                </div>
+              ) : wishlist.length === 0 ? (
+                <div className="text-center py-8">
+                  <svg className="w-16 h-16 text-gray-300 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                  <p className="text-gray-500 mb-4">Your wishlist is empty</p>
+                  <button
+                    onClick={() => navigate('/products')}
+                    className="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700"
+                  >
+                    Continue Shopping
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {wishlist.map((product) => (
+                    <div key={product._id} className="border rounded-lg p-4 hover:shadow-md transition-shadow">
+                      {/* Product Image */}
+                      <div className="aspect-square mb-3 overflow-hidden rounded-lg bg-gray-100">
+                        <img
+                          src={product.image[0]}
+                          alt={product.name}
+                          className="w-full h-full object-cover cursor-pointer hover:scale-105 transition-transform"
+                          onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                        />
+                      </div>
+
+                      {/* Product Info */}
+                      <div className="space-y-2">
+                        <h3 
+                          className="font-medium text-gray-900 cursor-pointer hover:text-green-600 transition-colors"
+                          onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                          style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}
+                        >
+                          {product.name}
+                        </h3>
+                        
+                        <div className="flex items-center gap-2">
+                          <span className="text-gray-500 line-through text-sm">
+                            {currency}{product.price}
+                          </span>
+                          <span className="font-semibold text-green-600">
+                            {currency}{product.offerPrice}
+                          </span>
+                        </div>
+
+                        <p className="text-sm text-gray-500 capitalize">{product.category}</p>
+
+                        {/* Action Buttons */}
+                        <div className="flex gap-2 pt-2">
+                          <button
+                            onClick={() => navigate(`/products/${product.category.toLowerCase()}/${product._id}`)}
+                            className="flex-1 bg-green-600 text-white py-2 px-3 rounded text-sm hover:bg-green-700 transition-colors"
+                          >
+                            View Product
+                          </button>
+                          <button
+                            onClick={() => handleRemoveFromWishlist(product._id)}
+                            className="bg-red-100 text-red-600 py-2 px-3 rounded text-sm hover:bg-red-200 transition-colors"
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 };
