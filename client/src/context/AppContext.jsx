@@ -17,6 +17,7 @@ export const AppContextProvider = ({children}) => {
     const [isSeller, setIsSeller] = useState(false)
     const [showUserLogin, setShowUserLogin] = useState(false)
     const [products, setProducts] = useState([])
+    const [editingProduct, setEditingProduct] = useState(null) // Added for edit functionality
 
     const [cartItems, setCartItems] = useState({})
     const [searchQuery, setSearchQuery] = useState({})
@@ -145,7 +146,30 @@ export const AppContextProvider = ({children}) => {
         }
     },[cartItems])
 
-    const value = {navigate, user, setUser, isSeller, setIsSeller, showUserLogin, setShowUserLogin, products, currency, addToCart, updateCartItem, removeFromCart, cartItems, setCartItems, searchQuery, setSearchQuery, getCartCount, getCartAmount, axios, fetchProducts}
+    const value = {
+        navigate, 
+        user, 
+        setUser, 
+        isSeller, 
+        setIsSeller, 
+        showUserLogin, 
+        setShowUserLogin, 
+        products, 
+        currency, 
+        addToCart, 
+        updateCartItem, 
+        removeFromCart, 
+        cartItems, 
+        setCartItems, 
+        searchQuery, 
+        setSearchQuery, 
+        getCartCount, 
+        getCartAmount, 
+        axios, 
+        fetchProducts,
+        editingProduct,     // Added for edit functionality
+        setEditingProduct   // Added for edit functionality
+    }
 
   return <AppContext.Provider value={value}>
       {children}
