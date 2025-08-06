@@ -78,7 +78,7 @@ const AddProduct = () => {
           toast.success(data.message);
           // Clear editing state and navigate back
           setEditingProduct(null);
-          navigate('/product-list');
+          navigate('/seller/product-list');
         } else {
           toast.error(data.message);
         }
