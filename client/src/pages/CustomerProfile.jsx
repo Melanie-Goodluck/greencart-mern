@@ -2,6 +2,7 @@ import toast from "react-hot-toast";
 import { useAppContext } from "../context/AppContext";
 import { useEffect, useState } from "react";
 
+
 const CustomerProfile = () => {
   const { axios, setUser, currency, navigate, user } = useAppContext();
 
