@@ -3,13 +3,22 @@ import Product from "../models/Product.js";
 
 export const toggleWishlist = async (req, res) => {
   try {
-    const userId = req.userId;
- // from auth middleware
+    const userId = req.userId; // from auth middleware
     const { productId } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Authentication required" });
+    }
+
+    if (!productId) {
+      return res.status(400).json({ success: false, message: "Product ID is required" });
+    }
 
     const user = await User.findById(userId);
 
-    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
 
     const index = user.wishlist.indexOf(productId);
 
@@ -31,40 +40,63 @@ export const toggleWishlist = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
+    console.error("Toggle wishlist error:", error);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
 
-// ✅ Add this to your wishlist.controller.js
 export const checkWishlistStatus = async (req, res) => {
   try {
-    const user = await User.findById(req.userId);
-
-    if (!user) return res.status(404).json({ success: false, message: "User not found" });
-
+    const userId = req.userId; // from auth middleware
     const { productId } = req.params;
+
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Authentication required" });
+    }
+
+    if (!productId) {
+      return res.status(400).json({ success: false, message: "Product ID is required" });
+    }
+
+    const user = await User.findById(userId);
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
     const inWishlist = user.wishlist.includes(productId);
 
     res.json({ success: true, inWishlist });
   } catch (error) {
-    console.error(error);
+    console.error("Check wishlist status error:", error);
     res.status(500).json({ success: false, message: "Server error" });
   }
 };
-
 
 export const getWishlist = async (req, res) => {
   try {
-    const user = await User.findById(req.userId).populate("wishlist");
+    const userId = req.userId; // from auth middleware
 
-    if (!user) return res.status(404).json({ success: false, message: "User not found" });
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Authentication required" });
+    }
 
-    res.json({ success: true, wishlist: user.wishlist });
+    console.log("Fetching wishlist for user:", userId); // Debug log
+
+    const user = await User.findById(userId).populate({
+      path: "wishlist",
+      model: "Product" // Make sure this matches your Product model name exactly
+    });
+
+    if (!user) {
+      return res.status(404).json({ success: false, message: "User not found" });
+    }
+
+    console.log("User wishlist:", user.wishlist); // Debug log
+
+    res.json({ success: true, wishlist: user.wishlist || [] });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ success: false, message: "Server error" });
+    console.error("Get wishlist error:", error);
+    res.status(500).json({ success: false, message: "Server error", error: error.message });
   }
 };
-
-
