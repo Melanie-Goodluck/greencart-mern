@@ -24,7 +24,7 @@ const ProductList = () => {
             const {data} = await axios.get(`/api/seller/product/${productId}`);
             if (data.success) {
                 setEditingProduct(data.product);
-                navigate('/add-product'); // Navigate to add product form for editing
+                navigate('/seller/add-product'); // Navigate to add product form for editing
             } else {
                 toast.error(data.message);
             }
