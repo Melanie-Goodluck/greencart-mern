@@ -13,6 +13,7 @@ const CustomerProfile = () => {
   // ✅ NEW STATE FOR WISHLIST
   const [wishlist, setWishlist] = useState([]);
   const [wishlistLoading, setWishlistLoading] = useState(false);
+  const [wishlistCount, setWishlistCount] = useState(0);
   const [activeTab, setActiveTab] = useState('profile'); // 'profile' or 'wishlist'
 
   useEffect(() => {
@@ -31,7 +32,27 @@ const CustomerProfile = () => {
     fetchProfile();
   }, []);
 
-  // ✅ FETCH WISHLIST WHEN WISHLIST TAB IS ACTIVE
+  // ✅ FETCH WISHLIST COUNT ON COMPONENT MOUNT
+  useEffect(() => {
+    const fetchWishlistCount = async () => {
+      try {
+        const { data } = await axios.get('/api/wishlist');
+        if (data.success) {
+          setWishlistCount(data.wishlist.length);
+          // If we're on wishlist tab, also set the full wishlist
+          if (activeTab === 'wishlist') {
+            setWishlist(data.wishlist);
+          }
+        }
+      } catch (error) {
+        console.error('Failed to load wishlist count:', error);
+      }
+    };
+
+    fetchWishlistCount();
+  }, []);
+
+  // ✅ FETCH FULL WISHLIST WHEN WISHLIST TAB IS ACTIVE (only if not already loaded)
   useEffect(() => {
     const fetchWishlist = async () => {
       try {
@@ -39,6 +60,7 @@ const CustomerProfile = () => {
         const { data } = await axios.get('/api/wishlist');
         if (data.success) {
           setWishlist(data.wishlist);
+          setWishlistCount(data.wishlist.length);
         }
       } catch (error) {
         console.error('Failed to load wishlist:', error);
@@ -48,7 +70,7 @@ const CustomerProfile = () => {
       }
     };
 
-    if (activeTab === 'wishlist') {
+    if (activeTab === 'wishlist' && wishlist.length === 0 && wishlistCount > 0) {
       fetchWishlist();
     }
   }, [activeTab]);
@@ -81,7 +103,9 @@ const CustomerProfile = () => {
       
       if (data.success) {
         // Remove item from local state
-        setWishlist(prev => prev.filter(item => item._id !== productId));
+        const updatedWishlist = wishlist.filter(item => item._id !== productId);
+        setWishlist(updatedWishlist);
+        setWishlistCount(updatedWishlist.length);
         toast.success("Removed from wishlist!");
       } else {
         toast.error(data.message);
@@ -114,7 +138,7 @@ const CustomerProfile = () => {
                 : 'text-gray-500 hover:text-gray-700'
             }`}
           >
-            My Wishlist ({wishlist.length})
+            My Wishlist ({wishlistCount})
           </button>
         </div>
 
