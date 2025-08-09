@@ -19,7 +19,7 @@ const ProductCard = ({ product }) => {
       >
         <div className="group cursor-pointer flex items-center justify-center px-2">
           <div className="group cursor-pointer flex items-center justify-center px-2">
-            <div className="w-40 h-40 bg-white flex items-center justify-center overflow-hidden">
+            <div className="w-44 h-44 bg-white flex items-center justify-center overflow-hidden">
               <img
                 className="group-hover:scale-105 transition object-contain w-full h-full"
                 src={product.image[0]}
