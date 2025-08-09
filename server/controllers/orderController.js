@@ -161,29 +161,60 @@ switch (event.type) {
 
 // Get order by user ID : /api/order/user
 export const getUserOrders = async (req, res) => {
-    try {
-        const { userId } = req.body;
-        const orders = await Order.find({
-            userId,
-            $or: [{paymentType: 'COD'}, {isPaid: true}]
-        }).populate('items.product address').sort({ createdAt: -1 });
-        res.json({ success: true, orders });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
+  try {
+    const { userId } = req.body;
+
+    let orders = await Order.find({
+      userId,
+      $or: [{ paymentType: 'COD' }, { isPaid: true }]
+    })
+      .populate('items.product address')
+      .sort({ createdAt: -1 });
+
+    // Sanitize orders so product is never null
+    orders = orders.map(order => {
+      order.items = order.items.map(item => {
+        if (!item.product) {
+          item.product = { name: "Unknown product", offerPrice: 0 };
+        }
+        return item;
+      });
+      return order;
+    });
+
+    res.json({ success: true, orders });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+
 
 // Get all orders for sellers/ admin : /api/order/seller
 export const getAllOrders = async (req, res) => {
-    try {
-        const orders = await Order.find({
-            $or: [{paymentType: 'COD'}, {isPaid: true}]
-        }).populate('items.product address').sort({ createdAt: -1 });
-        res.json({ success: true, orders });
-    } catch (error) {
-        res.json({ success: false, message: error.message });
-    }
-}
+  try {
+    let orders = await Order.find({
+      $or: [{ paymentType: 'COD' }, { isPaid: true }]
+    })
+      .populate('items.product address')
+      .sort({ createdAt: -1 });
+
+    // Sanitize
+    orders = orders.map(order => {
+      order.items = order.items.map(item => {
+        if (!item.product) {
+          item.product = { name: "Unknown product", offerPrice: 0 };
+        }
+        return item;
+      });
+      return order;
+    });
+
+    res.json({ success: true, orders });
+  } catch (error) {
+    res.json({ success: false, message: error.message });
+  }
+};
+
 
 // ✅ NEW: Delete order by user : /api/order/delete
 export const deleteUserOrder = async (req, res) => {
