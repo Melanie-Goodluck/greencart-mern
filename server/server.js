@@ -2,7 +2,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
 import connectDB from './configs/db.js';
-import 'dotenv/config'; 
+import 'dotenv/config';
 import userRouter from './routes/userRoute.js';
 import sellerRouter from './routes/sellerRoute.js';
 import connectCloudinary from './configs/cloudinary.js';
@@ -17,11 +17,11 @@ const app = express();
 const port = process.env.PORT || 4000;
 
 await connectDB();
-await connectCloudinary();  
+await connectCloudinary();
 
 // Allow multiple origins
 const allowedOrigins = [
-  'http://localhost:5173', 
+  'http://localhost:5173',
   'https://greencart-beta-eight.vercel.app'
 ];
 
@@ -36,13 +36,13 @@ app.use(cors({
   credentials: true,
 }));
 
-// Increase payload size limits
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ limit: '10mb', extended: true }));
-app.use(cookieParser());
-
-// Stripe raw body must come before body parsers for JSON
+// Stripe raw body must come before body parsers
 app.post('/stripe', express.raw({ type: 'application/json' }), stripeWebhooks);
+
+// Increase payload limits BEFORE routes
+app.use(express.json({ limit: '20mb' }));
+app.use(express.urlencoded({ limit: '20mb', extended: true }));
+app.use(cookieParser());
 
 app.get('/', (req, res) => res.send('API is working!'));
 
