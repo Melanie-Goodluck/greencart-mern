@@ -2,7 +2,7 @@ import cookieParser from 'cookie-parser';
 import express from 'express';
 import cors from 'cors';
 import connectDB from './configs/db.js';
-import 'dotenv/config'; 
+import 'dotenv/config';
 import userRouter from './routes/userRoute.js';
 import sellerRouter from './routes/sellerRoute.js';
 import connectCloudinary from './configs/cloudinary.js';
@@ -16,35 +16,46 @@ import wishlistRouter from './routes/wishlistRoute.js';
 const app = express();
 const port = process.env.PORT || 4000;
 
-await connectDB()
-await connectCloudinary();  
+await connectDB();
+await connectCloudinary();
 
 // Allow multiple origins
-const allowedOrigins = ['http://localhost:5173', 'https://greencart-beta-eight.vercel.app']
+const allowedOrigins = [
+  'http://localhost:5173',
+  'https://greencart-beta-eight.vercel.app'
+];
 
-app.post('/stripe', express.raw({type: 'application/json'}), stripeWebhooks)
-
-// Middleware configuration
-app.use(express.json());
-app.use(cookieParser());
+// ✅ CORS middleware at the very top
 app.use(cors({
-  origin: "https://greencart-beta-eight.vercel.app",
+  origin: (origin, callback) => {
+    if (!origin || allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true,
 }));
 
+app.use(cookieParser());
+app.use(express.json());
 
+// Stripe webhook route
+app.post('/stripe', express.raw({ type: 'application/json' }), stripeWebhooks);
 
 app.get('/', (req, res) => res.send('API is working!'));
-app.use('/api/user', userRouter)
-app.use('/api/seller', sellerRouter)
-app.use('/api/product', productRouter)
-app.use('/api/cart', cartRouter)
-app.use('/api/address', addressRouter)
-app.use('/api/order', orderRouter)
-app.use("/api/wishlist", wishlistRouter);
 
-
+// API routes
+app.use('/api/user', userRouter);
+app.use('/api/seller', sellerRouter);
+app.use('/api/product', productRouter);
+app.use('/api/cart', cartRouter);
+app.use('/api/address', addressRouter);
+app.use('/api/order', orderRouter);
+app.use('/api/wishlist', wishlistRouter);
 
 app.listen(port, () => {
-    console.log(`Server is running on http://localhost:${port}`);
-})
+  console.log(`Server is running on http://localhost:${port}`);
+});
