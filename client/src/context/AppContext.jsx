@@ -8,174 +8,181 @@ axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL;
 
 export const AppContext = createContext();
 
-export const AppContextProvider = ({children}) => {
+export const AppContextProvider = ({ children }) => {
+  const currency = import.meta.env.VITE_CURRENCY;
 
-    const currency = import.meta.env.VITE_CURRENCY;
+  const navigate = useNavigate();
+  const [user, setUser] = useState(null);
+  const [isSeller, setIsSeller] = useState(false);
+  const [showUserLogin, setShowUserLogin] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [editingProduct, setEditingProduct] = useState(null); // For edit functionality
 
-    const navigate = useNavigate();
-    const [user, setUser] = useState(null)
-    const [isSeller, setIsSeller] = useState(false)
-    const [showUserLogin, setShowUserLogin] = useState(false)
-    const [products, setProducts] = useState([])
-    const [editingProduct, setEditingProduct] = useState(null) // Added for edit functionality
+  const [cartItems, setCartItems] = useState({});
+  const [searchQuery, setSearchQuery] = useState({});
 
-    const [cartItems, setCartItems] = useState({})
-    const [searchQuery, setSearchQuery] = useState({})
+  // Fetch seller status (only if logged-in user is seller)
+  const fetchSeller = async () => {
+    try {
+      const { data } = await axios.get("/api/seller/is-auth");
+      if (data.success) {
+        setIsSeller(true);
+      } else {
+        setIsSeller(false);
+      }
+    } catch (error) {
+      setIsSeller(false);
+    }
+  };
 
-    // fetch seller status
-    const fetchSeller = async () => {
-        try {
-            const {data} = await axios.get('/api/seller/is-auth');
-            if (data.success) {
-                setIsSeller(true);
-            } else {
-                setIsSeller(false);
-            }
-        } catch (error) {
-            console.error("Error fetching seller status:", error);
-            setIsSeller(false);
+  // Fetch User auth status, user data and cart items
+  const fetchUser = async () => {
+    try {
+      const { data } = await axios.get("/api/user/is-auth");
+      if (data.success) {
+        setUser(data.user);
+        setCartItems(data.user.cartItems);
+
+        // if the logged-in user is a seller, check seller status
+        if (data.user.role === "seller") {
+          fetchSeller();
+        } else {
+          setIsSeller(false);
         }
+      } else {
+        setUser(null);
+        setIsSeller(false);
+      }
+    } catch (error) {
+      setUser(null);
+      setIsSeller(false);
     }
+  };
 
-    // Fetch User auth stATUS, User data and cart items
-    const fetchUser = async () => {
-        try {
-            const {data} = await axios.get('/api/user/is-auth');
-            if (data.success) {
-                setUser(data.user);
-                setCartItems(data.user.cartItems);
-            } else {
-                setUser(null);
-            }
-        } catch (error) {
-            setUser(null);
+  // Fetch products
+  const fetchProducts = async () => {
+    try {
+      const { data } = await axios.get("/api/product/list");
+      if (data.success) {
+        setProducts(data.products);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
+
+  // Add product to cart
+  const addToCart = (itemId) => {
+    let cartData = structuredClone(cartItems);
+
+    if (cartData[itemId]) {
+      cartData[itemId] += 1;
+    } else {
+      cartData[itemId] = 1;
+    }
+    setCartItems(cartData);
+    toast.success("Added to cart");
+  };
+
+  // Update cart item quantity
+  const updateCartItem = (itemId, quantity) => {
+    let cartData = structuredClone(cartItems);
+    cartData[itemId] = quantity;
+    setCartItems(cartData);
+    toast.success("Cart updated");
+  };
+
+  // Remove product from cart
+  const removeFromCart = (itemId) => {
+    let cartData = structuredClone(cartItems);
+    if (cartData[itemId]) {
+      cartData[itemId] -= 1;
+      if (cartData[itemId] === 0) {
+        delete cartData[itemId];
+      }
+    }
+    toast.success("Removed from cart");
+    setCartItems(cartData);
+  };
+
+  // Get cart items count
+  const getCartCount = () => {
+    let totalCount = 0;
+    for (const item in cartItems) {
+      totalCount += cartItems[item];
+    }
+    return totalCount;
+  };
+
+  // Get cart items total amount
+  const getCartAmount = () => {
+    let totalAmount = 0;
+    for (const items in cartItems) {
+      let itemInfo = products.find((product) => product._id === items);
+      if (cartItems[items] > 0 && itemInfo) {
+        totalAmount += itemInfo.offerPrice * cartItems[items];
+      }
+    }
+    return Math.floor(totalAmount * 100) / 100;
+  };
+
+  // Load user and products at startup
+  useEffect(() => {
+    fetchUser();
+    fetchProducts();
+  }, []);
+
+  // Update database cart items whenever cart changes
+  useEffect(() => {
+    const updateCart = async () => {
+      try {
+        const { data } = await axios.post("/api/cart/update", {
+          userId: user._id,
+          cartItems,
+        });
+        if (!data.success) {
+          toast.error(data.message);
         }
+      } catch (error) {
+        toast.error(error.message);
+      }
+    };
+
+    if (user) {
+      updateCart();
     }
+  }, [cartItems]);
 
-    // Fetch products from dummy data/products in assets
-    const fetchProducts = async () => {
-        try {
-            const {data} = await axios.get('/api/product/list');
-            if (data.success) {
-                setProducts(data.products);
-            } else {
-                toast.error(data.message);
-            }
-        } catch (error) {
-            toast.error(error.message);
-        }
-    }
+  const value = {
+    navigate,
+    user,
+    setUser,
+    isSeller,
+    setIsSeller,
+    showUserLogin,
+    setShowUserLogin,
+    products,
+    currency,
+    addToCart,
+    updateCartItem,
+    removeFromCart,
+    cartItems,
+    setCartItems,
+    searchQuery,
+    setSearchQuery,
+    getCartCount,
+    getCartAmount,
+    axios,
+    fetchProducts,
+    editingProduct,
+    setEditingProduct,
+  };
 
-    // Add product to cart
-    const addToCart = (itemId) =>{
-        let cartData = structuredClone(cartItems);
-
-        if(cartData[itemId]){
-            cartData[itemId] += 1;
-    }else{
-        cartData[itemId] = 1;
-    }
-        setCartItems(cartData);
-        toast.success("Added to cart")
-    }
-
-    // Update cart item quantity
-    const updateCartItem = (itemId, quantity) => {
-        let cartData = structuredClone(cartItems);
-        cartData[itemId] = quantity;
-        setCartItems(cartData);
-        toast.success("Cart updated")
-    }
-
-    // Remove product from cart
-    const removeFromCart = (itemId) => {
-        let cartData = structuredClone(cartItems);
-        if(cartData[itemId]){
-            cartData[itemId] -=1;
-            if(cartData[itemId] === 0){
-                delete cartData[itemId];
-            }
-        }
-        toast.success("Removed from cart")
-        setCartItems(cartData);
-    }
-
-    // Get cart items count
-    const getCartCount = () => {
-        let totalCount = 0;
-        for (const item in cartItems) {
-            totalCount += cartItems[item];
-        }
-        return totalCount;
-    }
-
-    // Get cart items total amount
-    const getCartAmount = () => {
-        let totalAmount = 0;
-        for (const items in cartItems) {
-            let itemInfo = products.find((product) => product._id === items);
-            if(cartItems[items] > 0){
-                totalAmount += itemInfo.offerPrice * cartItems[items];
-            }
-        }
-        return Math.floor (totalAmount * 100) / 100;
-    }
-
-
-    useEffect(() => {
-        fetchUser()
-        fetchSeller()
-        fetchProducts()
-    },[])
-
-    // Update database cart items
-    useEffect(() => {
-        const updateCart = async () => {
-            try {
-                const {data} = await axios.post('/api/cart/update', { userId: user._id, cartItems});
-                if (!data.success) {
-                    toast.error(data.message);
-                } 
-            } catch (error) {
-                toast.error(error.message);
-            }
-        }
-
-        if(user) {
-            updateCart()
-        }
-    },[cartItems])
-
-    const value = {
-        navigate, 
-        user, 
-        setUser, 
-        isSeller, 
-        setIsSeller, 
-        showUserLogin, 
-        setShowUserLogin, 
-        products, 
-        currency, 
-        addToCart, 
-        updateCartItem, 
-        removeFromCart, 
-        cartItems, 
-        setCartItems, 
-        searchQuery, 
-        setSearchQuery, 
-        getCartCount, 
-        getCartAmount, 
-        axios, 
-        fetchProducts,
-        editingProduct,     // Added for edit functionality
-        setEditingProduct   // Added for edit functionality
-    }
-
-  return <AppContext.Provider value={value}>
-      {children}
-    </AppContext.Provider>
-}
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+};
 
 export const useAppContext = () => {
-    return useContext(AppContext)
-}
+  return useContext(AppContext);
+};
