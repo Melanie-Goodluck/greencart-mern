@@ -5,7 +5,7 @@ import { assets} from "../assets/assets";
 import toast from "react-hot-toast";
 
 const Cart = () => {
-    const {products, navigate, currency, updateCartItem, cartItems, removeFromCart, getCartCount, getCartAmount, axios, user, setCartItems} = useAppContext();
+    const {products, navigate, currency, updateCartItem, cartItems, removeFromCart, getCartCount, getCartAmount, axios, user, setCartItems, fetchUser} = useAppContext();
     const [cartArray, setCartArray] = useState([]);
     const [addresses, setAddresses] = useState([]);
     const [showAddress, setShowAddress] = useState(false)
@@ -16,6 +16,7 @@ const Cart = () => {
         let tempArray = []
         for(const key in cartItems){
             const product = products.find((item) => item._id === key);
+            if (!product) continue; // safeguard if product missing
             product.quantity = cartItems[key];
             tempArray.push(product);
         }
@@ -37,7 +38,6 @@ const Cart = () => {
             toast.error(error.message);
         }
     }
-
 
     const placeOrder = async () => {
         try {
@@ -77,20 +77,27 @@ const Cart = () => {
         }
     }
 
-
     useEffect(() => {
         if(products.length > 0 && cartItems){
             getCart()
         }
     }, [products, cartItems]);
 
-
     useEffect(() => {
         if(user){
-        getUserAddress()
+            getUserAddress()
         }
     }, [user]);
-    
+
+    // 🔑 Fix: after Stripe redirect back, re-fetch user to sync cleared cart
+    useEffect(() => {
+        const query = new URLSearchParams(window.location.search);
+        if (query.get("stripe_success") && user) {
+            fetchUser(); // re-fetch user -> this updates cartItems with DB (already cleared)
+            navigate("/my-orders"); // go to orders page
+        }
+    }, [user]);
+
     return products.length > 0 && cartItems ? (
         <div className="flex flex-col md:flex-row mt-16">
             <div className='flex-1 max-w-4xl'>
@@ -154,8 +161,8 @@ const Cart = () => {
                         </button>
                         {showAddress && (
                             <div className="absolute top-12 py-1 bg-white border border-gray-300 text-sm w-full">
-                                {addresses.map((address)=>(
-                                    <p onClick={() => {setSelectedAddress(address); setShowAddress(false)}} className="text-gray-500 p-2 hover:bg-gray-100">
+                                {addresses.map((address, i)=>(
+                                    <p key={i} onClick={() => {setSelectedAddress(address); setShowAddress(false)}} className="text-gray-500 p-2 hover:bg-gray-100">
                                     {address.street}, {address.city}, {address.state}, {address.country}
                                 </p>))}
                                 <p onClick={() => navigate("/add-address")} className="text-primary text-center cursor-pointer p-2 hover:bg-primary/10">
